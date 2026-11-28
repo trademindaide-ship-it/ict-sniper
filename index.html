@@ -604,7 +604,7 @@ function tzOn(){if(echtOn())return true;try{return localStorage.getItem('ict-tz'
 function tzTog(){if(echtOn()){echtMsg('Im Echtgeld-Modus ist die Zeitsperre immer an.');return}try{localStorage.setItem('ict-tz',tzOn()?'0':'1')}catch(e){}tzBtn();try{if(typeof act!=='undefined'&&act&&typeof showTrade==='function')showTrade(act)}catch(e){}}
 function tzBtn(){const b=document.getElementById('tzB');if(b)b.textContent=tzOn()?'Zeitsperre: AN (zum Ausschalten tippen)':'Zeitsperre: AUS (zum Einschalten tippen)'}
 function vfOn(){if(echtOn())return true;try{return localStorage.getItem('ict-vf')!=='0'}catch(e){return true}}
-function strikt(d,i){try{if(echtOn()&&d&&d.st!=='laeuft'&&d.st!=='wartet'&&echtLoss()>=2)return{t:'Tagesstopp: Heute schon 2 Verluste. Im Echtgeld-Modus gibt es heute keine neuen Trades mehr.',s:'Tagesstopp'};if(!vfOn()||!d||!d.saeulen)return null;const n4=Object.values(d.saeulen).filter(v=>v===true).length,sy=String(i&&i.name==='Anderes'?(d.chart_symbol||''):(i&&i.name)||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(d.news_risk==='hoch')return{t:'Vorsicht-Filter: Hohes Nachrichtenrisiko. Größere Ausschläge sind möglich, deshalb wird dieses Setup nicht empfohlen.',s:'hohes Nachrichtenrisiko'};const gp=(typeof symGrp==='function')?symGrp(sy):sy;if(gp==='XAU'||/^XAU/.test(sy))return{t:'Vorsicht-Filter: Gold ist pausiert. In der Challenge kamen bei Gold nur 3 TP auf 13 SL. Du kannst den Filter in den Einstellungen abschalten.',s:'Gold pausiert'};if(d.saeulen.pd!==true)return{t:'Vorsicht-Filter: Premium/Discount fehlt. Solche Trades brachten in der Challenge im Schnitt nichts (7 TP bei 14 SL). Long nur im Discount, Short nur im Premium.',s:'Premium/Discount fehlt'};if((gp==='DAX'||gp==='BRENT'||/^(GER40|DAX)/.test(sy))&&n4<4)return{t:'Vorsicht-Filter: DAX und Brent gelten nur mit 4 von 4 Säulen als gültig.',s:'DAX/Brent unter 4 Säulen'};return null}catch(e){return null}}
+function strikt(d,i){try{if(echtOn()&&d&&d.st!=='laeuft'&&d.st!=='wartet'&&echtLoss()>=2)return{t:'Tagesstopp: Heute schon 2 Verluste. Im Echtgeld-Modus gibt es heute keine neuen Trades mehr.',s:'Tagesstopp'};if(!vfOn()||!d||!d.saeulen)return null;const n4=Object.values(d.saeulen).filter(v=>v===true).length,sy=String(i&&i.name==='Anderes'?(d.chart_symbol||''):(i&&i.name)||'').toUpperCase().replace(/[^A-Z0-9]/g,'');try{const hf=(typeof ftSperre==='function')?ftSperre(sy,d.ts):null;if(hf)return hf}catch(eF){}if(d.news_risk==='hoch')return{t:'Vorsicht-Filter: Hohes Nachrichtenrisiko. Größere Ausschläge sind möglich, deshalb wird dieses Setup nicht empfohlen.',s:'hohes Nachrichtenrisiko'};const gp=(typeof symGrp==='function')?symGrp(sy):sy;if(gp==='XAU'||/^XAU/.test(sy))return{t:'Vorsicht-Filter: Gold ist pausiert. In der Challenge kamen bei Gold nur 3 TP auf 13 SL. Du kannst den Filter in den Einstellungen abschalten.',s:'Gold pausiert'};if(d.saeulen.pd!==true)return{t:'Vorsicht-Filter: Premium/Discount fehlt. Solche Trades brachten in der Challenge im Schnitt nichts (7 TP bei 14 SL). Long nur im Discount, Short nur im Premium.',s:'Premium/Discount fehlt'};if((gp==='DAX'||gp==='BRENT'||/^(GER40|DAX)/.test(sy))&&n4<4)return{t:'Vorsicht-Filter: DAX und Brent gelten nur mit 4 von 4 Säulen als gültig.',s:'DAX/Brent unter 4 Säulen'};return null}catch(e){return null}}
 function vfTog(){if(echtOn()){echtMsg('Im Echtgeld-Modus ist der Vorsicht-Filter immer an.');return}try{localStorage.setItem('ict-vf',vfOn()?'0':'1')}catch(e){}vfBtn()}
 function vfBtn(){const b=document.getElementById('vfB');if(b)b.textContent=vfOn()?'Vorsicht-Filter: AN (zum Ausschalten tippen)':'Vorsicht-Filter: AUS (zum Einschalten tippen)'}
 setTimeout(vfBtn,0);
@@ -1500,6 +1500,8 @@ body.echt #anP{border-color:#ef4444!important}
 .echtBan{margin:0 0 10px;padding:9px 12px;border-radius:12px;border:1.5px solid #ef4444;background:rgba(239,68,68,.12);color:#fca5a5;font:800 13px/1.4 'Plus Jakarta Sans',sans-serif}
 .echtBan.stop{background:#3b0d12}
 #echtT{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:97;padding:12px 18px;border-radius:14px;font:800 14px/1.3 'Plus Jakarta Sans',sans-serif;background:#2a0d12;color:#fca5a5;border:2px solid #ef4444;box-shadow:0 10px 30px rgba(0,0,0,.55);max-width:92vw;text-align:center}
+.ftBan{margin:0 0 10px;padding:9px 12px;border-radius:12px;border:1.5px solid #f59e0b;background:rgba(245,158,11,.12);color:#fcd34d;font:700 13px/1.45 'Plus Jakarta Sans',sans-serif}
+.ftBan b{color:#fde68a}.ftBan.warn{border-color:#ef4444;background:rgba(239,68,68,.14);color:#fecaca}.ftBan small{display:block;font-weight:600;color:#d6b25e;margin-top:3px}
 </style>
 <script>
 /* Kippschalter: Echtgeld-Modus, Vorsicht-Filter, Zeitsperre */
@@ -1511,5 +1513,59 @@ function echtBtn(){var b=document.getElementById('echtB'),on=echtOn();swRender('
 function echtTog(){try{if(!echtOn()){localStorage.setItem('ict-echt','1');echtArm=0;echtMsg('Echtgeld-Modus an')}else if(!echtArm){echtArm=1;setTimeout(function(){echtArm=0;echtBtn()},5000)}else{localStorage.setItem('ict-echt','0');echtArm=0;echtMsg('Echtgeld-Modus aus')}}catch(e){}echtBtn();vfBtn();tzBtn();try{if(typeof act!=='undefined'&&act&&typeof showTrade==='function')showTrade(act)}catch(e){}}
 function echtBan(){try{var p=document.getElementById('anP');if(!p)return;var b=document.getElementById('echtBan');if(!echtOn()){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='echtBan';b.className='echtBan';var h=p.querySelector('.anH');if(h)h.after(b);else p.prepend(b)}var n=echtLoss();b.classList.toggle('stop',n>=2);b.textContent=n>=2?'🔒 Tagesstopp: 2 Verluste heute. Heute keine neuen Trades mehr.':'💶 Echtgeld-Modus · Risiko 10 % · Verluste heute: '+n+' von 2'}catch(e){}}
 (function(){function s(){try{echtBtn();vfBtn();tzBtn()}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',s);else s();setTimeout(s,800);setInterval(function(){try{echtBan();var st=document.getElementById('echtS');if(st&&echtOn())st.textContent='Verluste heute: '+echtLoss()+' von 2'+(echtLoss()>=2?' · Tagesstopp aktiv':'')}catch(e){}},20000)})();
+</script>
+<script>
+/* Feiertage, Börsenzeiten (deutsche Zeit) und Wochenende */
+function ftKey(y,m,d){return y+'-'+(m<10?'0':'')+m+'-'+(d<10?'0':'')+d}
+function ftNth(y,m,wd,n){var d=new Date(y,m-1,1),c=0;while(true){if(d.getDay()===wd&&++c===n)return d.getDate();d.setDate(d.getDate()+1)}}
+function ftLast(y,m,wd){var d=new Date(y,m,0);while(d.getDay()!==wd)d.setDate(d.getDate()-1);return d.getDate()}
+function ftEaster(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+var ftCache={};
+function ftJahr(y){if(ftCache[y])return ftCache[y];var us={},kurz={},de={};
+ function obs(m,d,n){var t=new Date(y,m-1,d),w=t.getDay();if(w===6){if(!(m===1&&d===1))t.setDate(d-1);else return}else if(w===0)t.setDate(d+1);us[ftKey(t.getFullYear(),t.getMonth()+1,t.getDate())]=n}
+ obs(1,1,'Neujahr');us[ftKey(y,1,ftNth(y,1,1,3))]='Martin Luther King Day';us[ftKey(y,2,ftNth(y,2,1,3))]='Presidents Day';
+ var ea=ftEaster(y),gf=new Date(ea);gf.setDate(ea.getDate()-2);var em=new Date(ea);em.setDate(ea.getDate()+1);
+ us[ftKey(y,gf.getMonth()+1,gf.getDate())]='Karfreitag';us[ftKey(y,5,ftLast(y,5,1))]='Memorial Day';obs(6,19,'Juneteenth');obs(7,4,'Independence Day');
+ us[ftKey(y,9,ftNth(y,9,1,1))]='Labor Day';var tg=ftNth(y,11,4,4);us[ftKey(y,11,tg)]='Thanksgiving';obs(12,25,'Weihnachten');
+ var j4=new Date(y,6,4).getDay();if(j4>=2&&j4<=5)kurz[ftKey(y,7,3)]='Tag vor Independence Day';
+ kurz[ftKey(y,11,tg+1)]='Tag nach Thanksgiving';var x24=new Date(y,11,24).getDay();if(x24>=1&&x24<=4)kurz[ftKey(y,12,24)]='Heiligabend';
+ de[ftKey(y,1,1)]='Neujahr';de[ftKey(y,gf.getMonth()+1,gf.getDate())]='Karfreitag';de[ftKey(y,em.getMonth()+1,em.getDate())]='Ostermontag';de[ftKey(y,5,1)]='Tag der Arbeit';de[ftKey(y,12,24)]='Heiligabend';de[ftKey(y,12,25)]='1. Weihnachtstag';de[ftKey(y,12,26)]='2. Weihnachtstag';de[ftKey(y,12,31)]='Silvester';
+ return ftCache[y]={us:us,kurz:kurz,de:de}}
+function ftTag(t){var d=new Date(t||Date.now()),w=d.getDay();var j=ftJahr(d.getFullYear()),k=ftKey(d.getFullYear(),d.getMonth()+1,d.getDate());if(w===0||w===6)return{us:null,kurz:null,de:null};return{us:j.us[k]||null,kurz:j.kurz[k]||null,de:j.de[k]||null}}
+var FT_ZU=/^(Karfreitag|Weihnachten|Neujahr)$/;
+/* New-York-Uhrzeit eines Tages in deutsche Uhrzeit umrechnen (Sommerzeit-Verschiebungen inklusive) */
+function ftOff(tz,ts){try{var p={};new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(ts)).forEach(function(x){p[x.type]=x.value});return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute)-Math.floor(ts/60000)*60000}catch(e){return -5*3600e3}}
+function ftET(dt,hh,mm){var d=new Date(dt),u=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),hh,mm||0);return u-ftOff('America/New_York',u+5*3600e3)}
+function ftUhr(ts){try{return new Date(ts).toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit'})}catch(e){var d=new Date(ts);return (d.getHours()<10?'0':'')+d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes()}}
+function ftCry(g){return /^(BTC|ETH)$/.test(g)||/BTC|ETH|BITCOIN|CRYPTO|XRP|SOL/.test(String(g))}
+/* Wochenschluss (Fr 17:00 New York) und Wochenstart (So 18:00 New York) */
+function ftWoche(ts){var d=new Date(ts||Date.now()),w=d.getDay(),fr=new Date(d.getFullYear(),d.getMonth(),d.getDate()+(w===6?-1:w===0?-2:(5-w)));var zu=ftET(fr,17,0),so=new Date(fr);so.setDate(fr.getDate()+2);var auf=ftET(so,18,0);var f=ftTag(fr);if(f.kurz){zu=ftET(fr,13,15)}return{zu:zu,auf:auf,kurz:f.kurz}}
+function ftWE(ts){var t=ts||Date.now(),w=ftWoche(t);return t>=w.zu&&t<w.auf}
+function ftSperre(sy,ts){var g=(typeof symGrp==='function')?symGrp(sy):String(sy||'');if(ftCry(g))return null;var t=ts||Date.now(),d=new Date(t),f=ftTag(t);
+ if(ftWE(t))return{t:'Vorsicht-Filter: Wochenende, der Markt ist geschlossen. Nur Bitcoin ist handelbar.',s:'Wochenende: Markt zu'};
+ if(/^(NAS|DOW|SPX)$/.test(g)){if(f.us)return{t:'Vorsicht-Filter: US-Feiertag ('+f.us+'). Die US-Börse ist geschlossen, NAS100 handelt nur dünn und schließt früher. Heute kein Trade.',s:'US-Feiertag: '+f.us};if(f.kurz)return{t:'Vorsicht-Filter: Verkürzter Handel in den USA ('+f.kurz+'). Schluss schon um ca. '+ftUhr(ftET(d,13,15))+' Uhr, das Volumen ist sehr gering. Heute kein Trade.',s:'Verkürzter US-Handel: '+f.kurz}}
+ if(/^(BRENT|WTI|XAU|XAG)$/.test(g)&&f.us&&FT_ZU.test(f.us))return{t:'Vorsicht-Filter: '+f.us+', der Markt ist geschlossen. Heute kein Trade.',s:'Feiertag: '+f.us};
+ if(/^(BRENT|WTI)$/.test(g)&&f.us)return{t:'Vorsicht-Filter: US-Feiertag ('+f.us+'). Öl handelt nur dünn und schließt früher. Heute kein Trade.',s:'US-Feiertag: '+f.us};
+ if(g==='DAX'&&f.de)return{t:'Vorsicht-Filter: Börsenfeiertag in Deutschland ('+f.de+'). Xetra ist geschlossen, der DAX handelt kaum. Heute kein Trade.',s:'Börsenfeiertag: '+f.de};
+ if(d.getDay()===5&&d.getHours()>=17)return{t:'Vorsicht-Filter: Freitag ab 17 Uhr keine neuen Trades mehr, außer Bitcoin. Der Markt schließt bald, und über das Wochenende kann der Kurs springen.',s:'Freitag ab 17 Uhr'};
+ return null}
+function ftZeiten(dt,f){var a=[];if(f.us&&FT_ZU.test(f.us)){a.push('NAS100, Gold und Öl geschlossen');if(f.de)a.push('DAX geschlossen');return a.join(' · ')}
+ if(f.us)a.push('US-Feiertag <b>'+f.us+'</b>: NAS100 und Öl gesperrt · Schluss ca. NAS100 '+ftUhr(ftET(dt,13,0))+', Gold/Öl '+ftUhr(ftET(dt,13,30))+' Uhr, wieder offen ab ca. '+ftUhr(ftET(dt,18,0))+' Uhr');
+ if(f.kurz)a.push('Verkürzter US-Handel (<b>'+f.kurz+'</b>): NAS100 gesperrt · Schluss ca. NAS100 '+ftUhr(ftET(dt,13,15))+', Gold/Öl '+ftUhr(ftET(dt,13,45))+' Uhr');
+ if(f.de)a.push('Börsenfeiertag DE (<b>'+f.de+'</b>): DAX geschlossen');
+ return a.join(' · ')}
+function ftText(dt){var f=ftTag(dt);var z=ftZeiten(dt,f);if(!z)return'';if(f.us&&FT_ZU.test(f.us))return '<b>'+f.us+'</b>: '+z;return z}
+function ftOffen(){try{return (store.open||[]).filter(function(x){if(!x||!x.d||(x.d.st!=='laeuft'&&x.d.st!=='wartet'))return false;var n=x.i&&x.i.name==='Anderes'?(x.d.chart_symbol||''):(x.i&&x.i.name||'');return !ftCry(typeof symGrp==='function'?symGrp(n):n)}).map(function(x){var n=x.i&&x.i.name==='Anderes'?(x.d.chart_symbol||'Anderes'):(x.i&&x.i.name||'');return n+(x.d.st==='laeuft'?' (läuft)':' (Order gesetzt)')})}catch(e){return []}}
+function ftBan(){try{var p=document.getElementById('anP');if(!p)return;var b=document.getElementById('ftBan');var now=Date.now(),dn=new Date(now),WT=['So','Mo','Di','Mi','Do','Fr','Sa'],h=[],warn=false,small=[];
+ var wo=ftWoche(now),we=ftWE(now),of=ftOffen();
+ var heute=ftText(dn);if(heute&&!we)h.push('📅 Heute '+heute+'. Bitcoin läuft normal.');
+ if(we){h.push('🛌 Wochenende: Nur Bitcoin ist handelbar. Gold, NAS100 und Öl öffnen wieder '+(new Date(wo.auf).getDay()===0?'So':'Mo')+' ca. '+ftUhr(wo.auf)+' Uhr, DAX Montagmorgen.');if(of.length){warn=true;h.push('⚠️ Noch offen über das Wochenende: '+of.join(', ')+'. Bei der Öffnung kann der Kurs springen (Gap), ein SL wird dann zum nächsten verfügbaren Preis ausgeführt.')}}
+ else if(dn.getDay()===5&&dn.getHours()>=12){h.push('🕐 Freitag: Wochenschluss ca. '+ftUhr(wo.zu)+' Uhr'+(wo.kurz?' (verkürzter Handel)':'')+', DAX ca. 22:00 Uhr. Bitcoin läuft durch. Ab 17 Uhr keine neuen Trades mehr, außer Bitcoin.');if(of.length){warn=true;h.push('⚠️ Noch offen: '+of.join(', ')+'. Vor dem Wochenschluss schließen bzw. Order löschen, oder bewusst übers Wochenende halten.')}}
+ var nx='';for(var i=1;i<=7&&!nx;i++){var t=new Date(now);t.setDate(t.getDate()+i);var tx=ftText(t);if(tx)nx=(i===1?'Morgen':WT[t.getDay()]+' '+t.getDate()+'.'+(t.getMonth()+1)+'.')+': '+tx}
+ if(nx)small.push(nx);if(h.length||nx)small.push('Zeiten ca., deutsche Zeit. Maßgeblich sind die Handelszeiten in MT5.');
+ if(!h.length&&!nx){if(b)b.remove();return}
+ if(!b){b=document.createElement('div');b.id='ftBan';b.className='ftBan';var e=document.getElementById('echtBan'),hd=p.querySelector('.anH');if(e)e.after(b);else if(hd)hd.after(b);else p.prepend(b)}
+ b.classList.toggle('warn',warn);b.innerHTML=(h.length?h.join('<br>'):'📅 '+small.shift())+(small.length?'<small>'+small.join('<br>')+'</small>':'')}catch(e){}}
+(function(){function s(){ftBan()}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',s);else s();setTimeout(s,900);setInterval(s,30000);var eb=window.echtBan;if(typeof eb==='function'){window.echtBan=function(){eb.apply(this,arguments);ftBan()}}try{var lg=document.getElementById('log')||document.getElementById('out');if(lg)new MutationObserver(function(){clearTimeout(window.__ftT);window.__ftT=setTimeout(ftBan,300)}).observe(lg,{childList:true})}catch(e){}})();
 </script>
 </body></html>
